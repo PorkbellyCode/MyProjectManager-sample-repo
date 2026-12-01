@@ -46,7 +46,7 @@ function dayLabel(logDate: string) {
 // 이 길이를 넘거나 줄바꿈이 잦으면 4줄로 접어두고 "더보기"를 띄운다. DOM을 재서
 // 실제 넘침 여부를 판정하는 대신 쓴 근사치다 — 음성 메모는 원래 짧고, 이 판정이
 // 틀려도 최악의 경우 "더보기"가 불필요하게 뜨는 정도라 감수할 만하다.
-const MEMO_COLLAPSE_THRESHOLD = 20;
+const MEMO_COLLAPSE_THRESHOLD = 200;
 
 function isLongMemo(text: string) {
   return text.length > MEMO_COLLAPSE_THRESHOLD || text.split("\n").length > 4;
