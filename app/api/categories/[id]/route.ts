@@ -91,7 +91,7 @@ export async function DELETE(
     return errorResponse("NOT_FOUND", "카테고리를 찾을 수 없습니다.", 404);
   }
 
-  if (owned.length <= 1) {
+  if (owned.length < 1) {
     return errorResponse(
       "LAST_CATEGORY",
       "마지막 카테고리는 삭제할 수 없습니다.",
