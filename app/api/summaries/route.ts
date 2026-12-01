@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, lte } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { categories, memos, summaries, users } from "@/lib/db/schema";
@@ -123,9 +123,7 @@ export async function POST(request: Request) {
         eq(memos.userId, userId),
         eq(memos.categoryId, categoryId),
         gte(memos.logDate, from),
-        lte(memos.logDate, to),
-        // userId 조건과 함께 걸러지므로 남의 메모 id가 섞여 들어와도 무시된다.
-        selectedMemoIds ? inArray(memos.id, selectedMemoIds) : undefined
+        lte(memos.logDate, to)
       )
     )
     .orderBy(asc(memos.logDate), asc(memos.createdAt));
@@ -157,7 +155,7 @@ export async function POST(request: Request) {
     .limit(1);
 
   const version = (latest?.version ?? 0) + 1;
-  const memoIds = rows.map((row) => row.id);
+  const memoIds = selectedMemoIds ?? rows.map((row) => row.id);
 
   const [me] = await db
     .select({ context: users.context })
