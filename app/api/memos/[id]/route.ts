@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { memos } from "@/lib/db/schema";
+import { todaySeoul } from "@/lib/date";
 
 function errorResponse(code: string, message: string, status: number) {
   return Response.json({ error: { code, message } }, { status });
@@ -20,7 +21,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   // text와 pinned는 각각 생략할 수 있다. 본문 수정과 고정 표시는 화면에서
   // 따로 일어나는 동작이라, 한쪽만 보낼 때 다른 쪽을 건드리지 않아야 한다.
-  const changes: { text?: string; pinned?: boolean } = {};
+  const changes: { text?: string; pinned?: boolean; logDate?: string } = {};
 
   if (body?.text !== undefined) {
     const text = typeof body.text === "string" ? body.text.trim() : "";
@@ -35,6 +36,8 @@ export async function PATCH(
       return errorResponse("INVALID_PINNED", "pinned는 boolean이어야 합니다.", 400);
     }
     changes.pinned = body.pinned;
+    // 고정하면 오늘 화면에 바로 보이도록 오늘 날짜로 올린다.
+    if (body.pinned) changes.logDate = todaySeoul();
   }
 
   if (Object.keys(changes).length === 0) {
