@@ -3,8 +3,8 @@ import { refresh } from "next/cache";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { categories, memos, summaries, users, type UserStatus } from "@/lib/db/schema";
-import { DEFAULT_CATEGORY_NAME } from "@/lib/category";
+import { memos, summaries, users, type UserStatus } from "@/lib/db/schema";
+import { ensureDefaultCategory } from "@/lib/db/categories";
 import { todaySeoul } from "@/lib/date";
 import TopNav from "@/components/top-nav";
 import { Button } from "@/components/ui/button";
@@ -232,20 +232,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </Card>
     </div>
   );
-}
-
-async function ensureDefaultCategory(userId: string) {
-  const existing = await db
-    .select({ id: categories.id })
-    .from(categories)
-    .where(eq(categories.userId, userId))
-    .limit(1);
-
-  if (existing.length > 0) return;
-
-  await db
-    .insert(categories)
-    .values({ userId, name: DEFAULT_CATEGORY_NAME });
 }
 
 async function setUserStatus(userId: string, status: UserStatus) {
