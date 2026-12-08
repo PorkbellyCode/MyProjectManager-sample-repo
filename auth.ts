@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
+import { ensureDefaultCategory } from "@/lib/db/categories";
 import { demoEmail, findDemoAccount, parseDemoAccounts } from "@/lib/demo-accounts";
 
 // 시연용: Google 로그인 대신 미리 정해 둔 계정(DEMO_ACCOUNTS)으로만 로그인한다.
@@ -22,6 +23,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .values({ email: demoEmail(account.username), name: account.name, status: "active" })
           .onConflictDoUpdate({ target: users.email, set: { name: account.name } })
           .returning({ id: users.id, name: users.name, email: users.email, image: users.image });
+        // 승인 단계가 없으니, 원래 승인할 때 만들던 기본 카테고리를 여기서 만든다.
+        await ensureDefaultCategory(user.id);
         return user;
       },
     }),
